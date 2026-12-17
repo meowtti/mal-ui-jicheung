@@ -19,10 +19,14 @@ h1{margin:0;font-size:clamp(28px,5vw,46px);line-height:1.05;font-weight:900;lett
 #cnt{display:inline-block;margin:5px 0 0;font-weight:700;font-size:16px;background:var(--paper);padding:1px 7px 2px;border:2px solid var(--ink)}
 button{font-family:"Noto Serif KR",serif;color:var(--ink);cursor:pointer}
 button:focus-visible,#cv:focus-visible{outline:3px solid var(--tb)}
-#mute{position:absolute;right:calc(34px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));height:44px;padding:0 12px;border:2px solid var(--ink);background:var(--paper);font-weight:700;font-size:15px}
-#reset{position:absolute;right:calc(34px + env(safe-area-inset-right,0px));top:calc(62px + env(safe-area-inset-top,0px));height:40px;padding:0 12px;border:2px solid var(--ink);background:var(--paper);font-weight:700;font-size:14px}
+#tools{position:absolute;right:calc(34px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+#tools>*{pointer-events:auto}
+#home{display:flex;align-items:center;height:36px;padding:0 10px;background:var(--paper);border:2px solid var(--ink);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
+#home:focus-visible{outline:3px solid var(--tb)}
+#mute{height:44px;padding:0 12px;border:2px solid var(--ink);background:var(--paper);font-weight:700;font-size:15px}
+#reset{height:40px;padding:0 12px;border:2px solid var(--ink);background:var(--paper);font-weight:700;font-size:14px}
 #reset.sure{background:var(--lava);color:#ffe2a0}
-#chat{position:absolute;right:34px;top:calc(110px + env(safe-area-inset-top,0px));width:min(270px,46vw);display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+#chat{position:absolute;right:34px;top:calc(152px + env(safe-area-inset-top,0px));width:min(270px,46vw);display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
 #chat p{margin:0;background:rgba(43,36,32,.82);color:#fff6df;font:700 14px/1.35 "Noto Serif KR",serif;padding:3px 9px 4px;max-width:100%;overflow-wrap:anywhere}
 #chat img{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin:1px}
 #chat p.w{background:var(--lava);color:#ffe2a0}
@@ -57,7 +61,7 @@ button:focus-visible,#cv:focus-visible{outline:3px solid var(--tb)}
 @media(max-width:600px){#chat p:nth-last-child(n+4){display:none}#bub{font-size:18px}#tbb{font-size:16px}.bar span{font-size:14px;top:12px}}
 #joy{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border:3px solid rgba(255,250,240,.9);border-radius:50%;background:rgba(43,36,32,.28);pointer-events:none}
 #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#1a6ee6;border:3px solid #fffaf0}
-@media(max-height:520px){:root{--qh:34px}#cam,#end p{display:none}#say{min-height:0}#bub{font-size:16px;padding:4px 11px}.bar{height:32px}.bar span{top:3px;font-size:14px}h1{font-size:24px}#cnt{font-size:13px}#chat{top:calc(60px + env(safe-area-inset-top,0px))}#chat p:nth-last-child(n+3){display:none}#hint,#card{top:42%;padding:8px 16px;font-size:18px}#card canvas{width:44px;height:44px}}
+@media(max-height:520px){:root{--qh:34px}#tools{flex-direction:row-reverse;align-items:center}#mute,#reset,#home{height:38px}#cam,#end p{display:none}#say{min-height:0}#bub{font-size:16px;padding:4px 11px}.bar{height:32px}.bar span{top:3px;font-size:14px}h1{font-size:24px}#cnt{font-size:13px}#chat{top:calc(60px + env(safe-area-inset-top,0px))}#chat p:nth-last-child(n+3){display:none}#hint,#card{top:42%;padding:8px 16px;font-size:18px}#card canvas{width:44px;height:44px}}
 @media(pointer:coarse){#act{height:60px;font-size:18px}#chat img{width:26px;height:26px}}
 </style>
 </head>
@@ -65,8 +69,7 @@ button:focus-visible,#cv:focus-visible{outline:3px solid var(--tb)}
 <div id="game">
 <canvas id="cv" tabindex="0" role="application" aria-label="지층 단면. 꾹 누른 채 끌거나 화살표 키로 터보를 몬다"></canvas>
 <div id="top"><h1>일단어 단층</h1><p id="cnt">캔 말 0개</p></div>
-<button id="mute" type="button" aria-pressed="false">소리 끄기</button>
-<button id="reset" type="button">처음부터</button>
+<div id="tools"><button id="mute" type="button" aria-pressed="false">소리 끄기</button><button id="reset" type="button">처음부터</button><a id="home" href="https://meowtti.github.io/">← 놀이터</a></div>
 <div id="chat" aria-hidden="true"></div>
 <div id="core" aria-hidden="true"></div><div id="tick" aria-hidden="true"></div>
 <div id="tbb" role="status" hidden></div>
