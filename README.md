@@ -5,7 +5,7 @@
 - 놀러 가기: https://meowtti.github.io/mal-ui-jicheung/
 - 다른 놀이: [야옹띠의 놀이터](https://meowtti.github.io/)
 
-소리가 납니다. PC에서는 누른 채 끌어서 파고, 폰에서는 엄지 조종간으로 팝니다. 저장하는 것은 없고 새로고침하면 처음부터입니다.
+소리가 납니다. PC에서는 누른 채 끌어서 파고, 폰에서는 엄지 조종간으로 팝니다. 저장하는 것은 없고 새로고침하면 처음부터입니다. 놀이하는 동안 다른 서버로 가는 요청이 없습니다.
 
 ## 쓴 재료
 
@@ -16,6 +16,7 @@
 | 트윈 터보 그림 (`sprite.webp`) | 팬아트 — 원작 캐릭터의 권리는 Cygames에게 있습니다 |
 | 땅 · 글자 알갱이 · 유물 그림 (`bg.webp` · `glyph.webp` · `relic.webp`) | 이 놀이를 위해 그린 것 — 글자는 일단어의 말 |
 | 채팅 이모티콘 (`em*.png` · `em*.gif`) | 일단어 · 안맹 채널 구독 이모티콘과 치지직 기본 이모티콘 — 권리는 각 원작자에게 있습니다 |
+| 글꼴 (`serif.woff2`) | [Noto Serif KR](https://fonts.google.com/noto/specimen/Noto+Serif+KR) — SIL Open Font License 1.1 (`OFL-NotoSerifKR.txt`) · 이 놀이에 쓰인 글자만 잘라 낸 판 |
 | 채팅 글 | 방송 다시보기 채팅에서 닉네임 없이 글만 옮긴 것 |
 
 ## 라이선스

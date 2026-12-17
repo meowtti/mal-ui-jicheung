@@ -1,8 +1,13 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body><title>일단어 단층</title>
-<meta name="claude:search" content="트윈 터보가 땅을 파 내려가는 놀이. 일단어가 방송에서 실제로 한 말이 글자 알갱이로 묻혀 있고, 터보가 닿으면 진짜 목소리가 나오며 연료가 찬다. 땅 압력이 차면 지진이 나서 터보가 하늘로 날아간다. 손으로 그린 지층 단면도 꼴. 땅 파기 게임, 사운드보드.">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap">
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="일단어가 방송에서 한 말이 쌓인 땅을 트윈 터보가 쌍드릴로 파는 놀이">
+<style>[hidden]{display:none!important}</style>
+<title>일단어 단층</title>
 <style>
+@font-face{font-family:"Noto Serif KR";font-weight:500 900;src:url(serif.woff2) format("woff2")}
 :root{--qh:64px;color-scheme:light;--paper:#efe6d0;--ink:#2b2420;--lava:#a3301d;--tb:#1a6ee6}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -55,6 +60,8 @@ button:focus-visible,#cv:focus-visible{outline:3px solid var(--tb)}
 @media(max-height:520px){:root{--qh:34px}#cam,#end p{display:none}#say{min-height:0}#bub{font-size:16px;padding:4px 11px}.bar{height:32px}.bar span{top:3px;font-size:14px}h1{font-size:24px}#cnt{font-size:13px}#chat{top:calc(60px + env(safe-area-inset-top,0px))}#chat p:nth-last-child(n+3){display:none}#hint,#card{top:42%;padding:8px 16px;font-size:18px}#card canvas{width:44px;height:44px}}
 @media(pointer:coarse){#act{height:60px;font-size:18px}#chat img{width:26px;height:26px}}
 </style>
+</head>
+<body>
 <div id="game">
 <canvas id="cv" tabindex="0" role="application" aria-label="지층 단면. 꾹 누른 채 끌거나 화살표 키로 터보를 몬다"></canvas>
 <div id="top"><h1>일단어 단층</h1><p id="cnt">캔 말 0개</p></div>
@@ -72,8 +79,7 @@ button:focus-visible,#cv:focus-visible{outline:3px solid var(--tb)}
 <div id="card" hidden><canvas id="cardp" width="192" height="192"></canvas><span id="cardt"></span><small id="cards"></small></div>
 <div id="end" hidden><p>땅에 남은 말이 없다</p><button id="again" type="button">다시 묻기</button></div>
 </div>
-<script>/* 일단어 단층: 땅 모양과 글자 자리. 그림 굽는 쪽(gen.html)과 노는 쪽(game)이 같이 쓴다.
-   n = 공개 클립 237개 받아쓰기에서 센 말한 횟수(2026-12-17 셈). 층 두께 = n × K */
+<script>
 const W = 1400, H = 2110, TOP = 530, DROP = 90, K = 7.4, BOT = H, FX = 720;
 const L = [
   { w: '안 되겠죠', n: 11, name: '…라고 하면 안 되겠죠?', c: '#7d5e40', t: '#ead9b8', z: 31, v: 250 },
@@ -118,22 +124,18 @@ const LAY = (() => {
   return { R, rnd, FP, fx, bound, surf, at, side, vw, VB, G };
 })();
 </script>
-<script>/* 트윈 터보(시로가 새로 그림 · 2026-12-18 폭신이 「터보 너가 그려볼래」). 정답지 = 터보정답지\_승부복.png · petit 0080
-   좌표: 머리 가운데가 (0,0) · 위가 -y · 발끝이 약 +104 · 파기 자세는 -y가 앞(트윈테일이 앞으로 꼬여 쌍드릴이 된다)
-   drawTurbo(c, 자세, 시각ms, {run, fuel, boost, flip}) · 자세 = idle run dig tired fly wow */
+<script>
 const drawTurbo = (() => {
   const K = '#33224a', HB = '#1f5fe0', HD = '#1a3fae', HC = '#18b4ee', HT = '#14cfb0', SK = '#fde3d2', RED = '#c9205c', LIME = '#a4dd2c', WH = '#f7f5f2', BK = '#26242b';
   const P = {}; const p = s => P[s] || (P[s] = new Path2D(s));
   const f = (c, s, col, w = 2.7) => { const q = p(s); if (col) { c.fillStyle = col; c.fill(q); } if (w) { c.strokeStyle = K; c.lineWidth = w; c.stroke(q); } };
   const ln = (c, s, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.stroke(p(s)); };
   const grad = (c, x0, y0, x1, y1) => { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, HB); g.addColorStop(.5, HC); g.addColorStop(1, HT); return g; };
-  // 늘어진 트윈테일: 마디를 이어 굵기가 줄어드는 리본
   function tail(c, m, t, sway, lift) {
     const L = [], R = []; let x = m * 39, y = -20, a = Math.PI / 2 - m * (.5 + lift);
     for (let i = 0; i <= 9; i++) { const w = 12.5 * Math.sin(Math.PI * Math.min(1, (i + 1.6) / 11)) + 1.5; L.push([x + Math.cos(a - 1.57) * w, y + Math.sin(a - 1.57) * w]); R.push([x + Math.cos(a + 1.57) * w, y + Math.sin(a + 1.57) * w]); x += Math.cos(a) * 12; y += Math.sin(a) * 12; a += m * (i < 5 ? .11 : -.3) + Math.sin(t / 190 - i * .7) * .07 * sway; }
     const pts = [...L, [x, y], ...R.reverse()]; c.beginPath(); pts.forEach((q, i) => { const n = pts[(i + 1) % pts.length]; c.quadraticCurveTo(q[0], q[1], (q[0] + n[0]) / 2, (q[1] + n[1]) / 2); }); c.closePath(); c.fillStyle = grad(c, 0, -20, 0, 88); c.fill(); c.strokeStyle = K; c.lineWidth = 3.2; c.stroke();
   }
-  // 쌍드릴: 트윈테일이 앞으로 꼬인 원뿔 · 줄무늬가 돌아간다
   function drill(c, m, t, sp) {
     c.save(); c.translate(m * 25, -44); c.rotate(m * .05); const cone = p('M-19 10Q-21 -2 -17 -12L-2 -78Q0 -84 2 -78L17 -12Q21 -2 19 10Z'); c.fillStyle = grad(c, 0, 8, 0, -78); c.fill(cone); c.save(); c.clip(cone);
     const u = (t / (sp ? 5 : 40)) % 20; for (let i = -2; i < 7; i++) { const y = 18 - i * 20 - u * 1; c.beginPath(); c.moveTo(-24, y); c.quadraticCurveTo(0, y + 2, 24, y - 18); c.lineTo(24, y - 10); c.quadraticCurveTo(0, y + 11, -24, y + 8); c.closePath(); c.fillStyle = HD; c.fill(); c.strokeStyle = 'rgba(210,255,255,.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-24, y - 3); c.quadraticCurveTo(0, y - 1, 24, y - 21); c.stroke(); }
@@ -144,7 +146,6 @@ const drawTurbo = (() => {
     if (m < 0) { f(c, 'M2 0L25 -3L21 18L6 12Z', WH); ln(c, 'M9 1L10 12M15 0L15 14M21 -1L20 16', BK, 3.2); } else { f(c, 'M2 0L27 -7L19 16L7 10Z', WH); f(c, 'M2 1L14 2L9 13Z', BK, 2); }
     c.fillStyle = K; c.beginPath(); c.arc(1, 0, 5, 0, 7); c.fill(); c.restore();
   }
-  // 눈: 크고 둥근 눈동자(위 짙고 아래 밝게) + 옅은 소용돌이 + 큰 반짝이 + 속눈썹
   function eye(c, m, col, t, big) {
     const x = m * 15.5, y = 11, rx = big ? 8 : 9.2, ry = big ? 10 : 12.2; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, y, big ? 10.5 : 10.4, big ? 13 : 12.8, 0, 0, 7); c.fill();
     const g = c.createLinearGradient(0, y - ry, 0, y + ry); g.addColorStop(0, col[0]); g.addColorStop(.5, col[1]); g.addColorStop(1, col[2]); c.fillStyle = g; c.beginPath(); c.ellipse(x, y + .6, rx, ry, 0, 0, 7); c.fill();
@@ -165,7 +166,6 @@ const drawTurbo = (() => {
     f(c, 'M-41 2Q-46 -47 0 -48Q46 -47 41 2Q44 26 33 38Q0 28 -33 38Q-44 26 -41 2Z', HD);
     for (const m of [-1, 1]) { c.save(); c.translate(m * 17, -37); c.rotate(m * ear); c.scale(m, 1); f(c, 'M-10 4Q-8 -22 6 -36Q15 -20 12 6Z', HB); ln(c, 'M-4 -13L12 -15M-1 -22L11 -24M-7 -4L12 -6', HT, 4); ln(c, 'M-10 4Q-8 -22 6 -36Q15 -20 12 6', K, 3.2); c.restore(); }
     f(c, 'M-36 6Q-37 31 -19 38Q0 44 19 38Q37 31 36 6Q34 -28 0 -28Q-34 -28 -36 6Z', SK); face(c, k, t);
-    // 앞머리 · 옆머리
     c.fillStyle = grad(c, 0, -10, 0, 60); for (const m of [-1, 1]) { c.save(); c.scale(m, 1); const q = p('M32 -14Q45 6 39 26Q37 40 46 47Q33 49 30 34Q33 14 30 -6Z'); c.fill(q); c.strokeStyle = K; c.lineWidth = 3; c.stroke(q); c.restore(); }
     f(c, 'M-40 4Q-46 -47 0 -49Q46 -47 40 4Q35 -4 32 -13Q27 -7 20 -5Q20 -11 16 -16Q9 -5 -2 -3Q1 -10 -3 -16Q-11 -6 -21 -4Q-21 -10 -25 -15Q-32 -7 -40 4Z', HB); ln(c, 'M-19 -37Q-4 -44 9 -38M20 -34Q28 -29 31 -20', '#7db4ff', 3.4);
     const w = k === 'tired' ? .9 : Math.sin(t / 240) * .09 + (k === 'dig' ? .5 : 0); c.save(); c.translate(0, -44); c.rotate(w); f(c, 'M-5 3Q-17 -22 3 -33Q17 -37 23 -23Q11 -29 5 -19Q1 -10 5 3Z', HB); f(c, 'M23 -23Q17 -37 6 -33Q12 -30 14 -25Z', HT, 2.4); c.restore();
@@ -178,12 +178,10 @@ const drawTurbo = (() => {
     o = o || {}; const w = Math.sin((o.run || 0) / 17), dig = k === 'dig', fly = k === 'fly'; c.save(); c.lineJoin = c.lineCap = 'round'; if (k === 'idle' || k === 'wow') c.translate(0, Math.sin(t / 300) * 1.6); if (k === 'run') { c.translate(0, -Math.abs(w) * 10); c.rotate(.12); }
     if (!dig) for (const m of [-1, 1]) tail(c, m, t, k === 'tired' ? .2 : fly ? 3.4 : k === 'run' ? 2 : 1, fly ? 1.4 : k === 'run' ? .5 : k === 'tired' ? .8 : .12);
     c.save(); c.translate(0, 38); c.scale(.84, .84); c.translate(0, -36);
-    // 말 꼬리
     c.save(); c.translate(0, 78); c.rotate((dig ? .1 : -.75) + Math.sin(t / (dig ? 60 : 280)) * .16); f(c, 'M-4 0Q-15 20 -4 44Q-2 34 3 46Q13 22 4 0Z', HB, 3); c.restore();
     const lg = { idle: [.07, 0, -.07, 0], wow: [.3, 0, -.3, 0], run: [w * 1, Math.max(0, -w) * -1.2, -w * 1, Math.max(0, w) * -1.2], dig: [w * .45, -w * .3, -w * .45, w * .3], tired: [.35, .4, -.2, -.5], fly: [.9 + Math.sin(t / 70) * .3, -.5, -.9 + Math.sin(t / 60) * .3, .5] }[k] || [0, 0, 0, 0];
     limb(c, -10, 76, -lg[0], -lg[1], 15, 12, BK, 13); limb(c, 10, 76, -lg[2], -lg[3], 15, 12, BK, 13);
     if (dig) { const j = Math.sin(t / 34) * 5; limb(c, -19, 46, -2.5, -.35, 25, 25 + j, RED, 15, 1); limb(c, 19, 46, 2.5, .35, 25, 25 - j, LIME, 15, 1); }
-    // 짝짝이 후드: 흰 바탕 · 검은 앞판 · 분홍 밑단
     f(c, 'M-20 38Q0 31 20 38Q27 58 25 78Q0 87 -25 78Q-27 58 -20 38Z', WH); f(c, 'M-8 34Q0 33 8 34L13 80Q0 85 -13 80Z', BK, 0); ln(c, 'M10 44L14 79', RED, 2.6); ln(c, 'M-10 44L-14 79', LIME, 2.6); f(c, 'M-25 72Q0 81 25 72L25 80Q0 89 -25 80Z', RED, 2.4);
     for (const [x, y, q] of [[-6, 57, RED], [7, 67, HC]]) { c.fillStyle = WH; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); c.strokeStyle = q; c.lineWidth = 2.4; c.stroke(); }
     if (!dig) { const A = { idle: [-.45, -.5, .45, .5], wow: [-2.3, -.4, 2.3, .4], run: [-w * 1.1, 1.3, -w * 1.1, 1.3], tired: [-1.1, .4, 1.4, -.5], fly: [-2 + Math.sin(t / 50) * .6, -.3, 2 - Math.sin(t / 45) * .6, .3] }[k] || [-.4, 0, .4, 0]; limb(c, -20, 46, A[0], A[1], 17, 14, RED, 15, 1); limb(c, 20, 46, A[2], A[3], 17, 14, LIME, 15, 1); }
@@ -208,14 +206,12 @@ G.forEach(o => { o.ox = o.x; });
 const RX = []; D.relic.forEach((r, k) => { for (let t = 0; t < 20000; t++) { const x = R(60, W - 60), y = R(L[1 + k % 7].y0 + 20, H - 60); if (Math.abs(x - fx(y)) < 70 + vw(y) || at(x, y - 42) < 1 || G.some(o => Math.abs(o.x - x) < o.w / 2 + 40 && Math.abs(o.y - y) < o.h / 2 + 38) || RX.some(q => Math.hypot(q.x - x, q.y - y) < 150)) continue; RX.push({ x, y, k, r: R(-.2, .2) }); break; } });
 const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 const edge = mk(), hole = mk(), ge = edge.getContext('2d'), gh = hole.getContext('2d');
-// 캔 말이 주는 연료 · 올리는 압력 (층 차례)
 const FUEL = [.03, .11, .12, .14, .15, .06, 0, .24], PUSH = [0, .012, .012, .014, .015, .004, 0, .042];
-const S = { x: 250, y: surf(250), a: Math.PI / 2, path: [], gone: new Set(), rel: new Set(), got: L.map(() => 0), fuel: 1, press: 0, cap: 0, quakes: 0, st: 'dig', t: 0, cam: { x: 0, y: 0 }, lay: -1, lv: 0, boost: 0, seen: {}, idle: 0, run: 0 };
+const S = { x: 250, y: surf(250), a: Math.PI / 2, path: [], gone: new Set(), rel: new Set(), got: L.map(() => 0), fuel: 1, press: 0, cap: 2, quakes: 0, st: 'dig', t: 0, cam: { x: 0, y: 0 }, lay: -1, lv: 0, boost: 0, seen: {}, idle: 0, run: 0 };
 const TOUCH = matchMedia('(pointer: coarse)').matches; let QH = 64; if (TOUCH) $('hint').innerHTML = '엄지를 대고 밀면 터보가 판다<small>깨우기 · 수습하기는 터보 옆 버튼으로</small>';
 const buzz = v => { try { if (!still && navigator.vibrate) navigator.vibrate(v); } catch (e) {} };
 let fly = [], dust = [], pops = [], vw0 = 0, vh0 = 0, sc = 1, dpr = 1, ptr = null, keys = {}, last = 0, cardT = 0;
 
-// ---- 소리: 미리 풀어 두고 바로 튼다 · 일단어 목소리만 지진계를 흔든다
 const AC = window.AudioContext || window.webkitAudioContext; let ac = null, bus, an, out, eng, muted = false, live = [], tbS = null, lastVox = 0; const buf = {}, raw = {}, bag = {}, tb0 = new Float32Array(1024);
 const names = []; D.vox.forEach((a, k) => a.forEach((_, i) => names.push(`v${k}_${i}`))); D.relic.forEach((_, i) => names.push('r' + i)); D.ev.forEach((_, i) => names.push('e' + i)); for (const k in D.tb) D.tb[k].forEach((_, i) => names.push(`t_${k}_${i}`));
 for (const n of names) raw[n] = fetch(n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
@@ -242,19 +238,17 @@ function crunch(k) { if (!ac) return; const o = ac.createOscillator(), v = ac.cr
 function level() { if (!ac) return 0; an.getFloatTimeDomainData(tb0); let s = 0; for (const x of tb0) s += x * x; return Math.min(1, Math.sqrt(s / tb0.length) * 4.2); }
 let bubT = 0; function say(t, hot, d) { const b = $('bub'); b.textContent = t; b.className = hot ? 'hot' : ''; b.hidden = false; bubT = Math.max(1.1, d + .5); }
 
-// ---- 채팅: 다시보기 13편에서 실제로 올라온 줄(닉네임 뺌)
 const CHAT = {
   calm: ['캬', '화이팅!', '졸려요', '일하', '단하', '길다', '엄..', '와', '방음부스까지 하셨구나', '저 방음부스 한칸은 보탬이 되었나요?', '조용히 보고있었는데', '오늘은 지진이...', '오늘 대지진 예보가!'],
   run: ['이겨라 터보야 성능충을 박살내줘!', '터보야~10만 만큼만 달려~', '터보화이팅!', '트윈터보가 달리고 싶다고 하네요', '따보의 상서로움을 받고', '응원합니다.~ 따보도 내고 로망도 챙기고.', '역시 따보 사랑단이라 다르구나'],
   tired: ['하아... 역시 터보어게인은', '역시 터보라서 대도주하고 바로 역분사했네요', '터보는 텅텅이라서 ㅠ', '터보가 또', '따보를 유기하지 않은 대가인건가요.', '역시 터보라서 바로 상하네', '???: 어어 터보가 가속불발???'],
   warn: ['제 4차 대지진 경보 발령', '지진 경보!', '지진 비상', '지진 경계경보를 발령합니다', '비상은 내 고막이 비상', '지진 비사아앙', '2차 여진 발생하나요~'],
   quake: ['지진을 느꼈는데', '방금 땅울림 뭐지요', '어어어!?!?!', 'ㅁㅊ 샤우팅 수준 실화냐?', '제 귀가 두번 죽었답니다', '귀가 죽어서 깼다에용', '방장님 귀가 아파요', '대형지진시가 나서다니다...', '방음부스가 제 역할을 못했겠죠..', '어우 나한테도 소음 민원 들어올라', '어우 시끄러', '지금 김해 지진으로 난리라는데 조심하세요'],
-  after: ['어제 대지진 일어났나요', '알바출근해서 일하는중인데 지진났었나요?', '방음부스값 하는구나', '방음부스 값 아주 뽕뽑고계시네요'],
+  after: ['어제 대지진 일어났나요', '알바출근해서 일하는중인데 지진났었나요? 아직도 말오스시네요', '방음부스값 하는구나', '방음부스 값 아주 뽕뽑고계시네요'],
   su: ['터보 수완가 개체 보여주시라니다!', '터보는 수완가 받아도 상했다고 안맹님이?'], cap: ['휴', '휴', 'ㅋㅋㅋ'] };
 const EI = D.emo.map(e => { const i = new Image(); i.src = e[0]; return i; }), ES = D.emo.reduce((s, e) => s + e[1], 0); function emo() { let r = Math.random() * ES; for (let i = 0; i < D.emo.length; i++) if ((r -= D.emo[i][1]) < 0) return i; return 0; }
 let chatN = 2; function chat(k) { const a = CHAT[k], p = document.createElement('p'), only = Math.random() < (k === 'quake' ? .5 : .38); if (!only) p.textContent = a[draw1('c' + k, a.length)]; if (only || Math.random() < .35) { const e = emo(), n = only ? 1 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const m = document.createElement('img'); m.src = D.emo[e][0]; m.alt = ''; p.append(m); } } if (k === 'warn' || k === 'quake') p.className = 'w'; $('chat').append(p); while ($('chat').children.length > 5) $('chat').firstChild.remove(); chatN = { quake: .28, warn: 1.1 }[k] || 2 + Math.random() * 2.4; }
 
-// ---- 화면
 function size() { dpr = Math.min(TOUCH ? 1.6 : 2, devicePixelRatio || 1); QH = $('quake').offsetHeight || 64; vw0 = cv.clientWidth; vh0 = cv.clientHeight; cv.width = vw0 * dpr; cv.height = vh0 * dpr; sc = Math.max(vh0 < 520 ? .5 : .6, vw0 / W, (vh0 - QH) / 1500); const q = $('quake'); q.width = q.clientWidth * dpr; q.height = q.clientHeight * dpr; snap(1); }
 function snap(k) { const ww = vw0 / sc, hh = (vh0 - QH) / sc, e = S.st === 'erupt', x = e && S.boom ? (S.x + FX) / 2 : S.x, y = S.y + (e ? 60 : S.y < surf(S.x) + 40 ? 20 : 70), tx = Math.max(0, Math.min(W - ww, x - ww / 2)), ty = Math.max(vh0 < 520 ? -130 : 0, Math.min(H - hh, y - hh * .44)); S.cam.x += (tx - S.cam.x) * k; S.cam.y += (ty - S.cam.y) * k; }
 const core = $('core'); core.innerHTML = L.map(l => `<i style="flex:${l.n};background:${l.c}"><b></b></i>`).join(''); const bars = [...core.querySelectorAll('b')];
@@ -274,7 +268,7 @@ function dig(dt) {
   let tx = null, ty = null; if (ptr && ptr.joy) { const jx = ptr.x - ptr.joy.x, jy = ptr.y - ptr.joy.y, jr = Math.hypot(jx, jy); if (jr > 9) { tx = S.x + jx / jr * 170; ty = S.y + jy / jr * 170; } } else if (ptr) { tx = S.cam.x + ptr.x / sc; ty = S.cam.y + ptr.y / sc; }
   const kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ky = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); if (kx || ky) { tx = S.x + kx * 120; ty = S.y + ky * 120; }
   if (at(S.x, S.y) !== 7) S.press = Math.max(0, S.press - dt * .005); const was = S.on; S.on = tx !== null && Math.hypot(tx - S.x, ty - S.y) > 9; S.boost = Math.max(0, S.boost - dt);
-  G.forEach((o, j) => { if (o.i !== 6 || S.gone.has(j)) return; const dx = o.x - S.x, dy = o.y - S.y, r = Math.hypot(dx, dy); if (r > 190) return; // 수완가는 달아난다
+  G.forEach((o, j) => { if (o.i !== 6 || S.gone.has(j)) return; const dx = o.x - S.x, dy = o.y - S.y, r = Math.hypot(dx, dy); if (r > 190) return;
     const lo = side(o.ox, o.y) ? fx(o.y) + vw(o.y) + 70 : 60, hi = side(o.ox, o.y) ? W - 60 : fx(o.y) - vw(o.y) - 70; o.x = Math.max(lo, Math.min(hi, o.x + Math.sign(dx || 1) * 330 * dt * (1.15 - r / 190))); if (S.on) turbo('chase'); });
   if (!S.on) { S.idle += dt; if (S.idle > 9) { S.idle = 0; turbo('idle'); } return; } S.idle = 0;
   const dx = tx - S.x, dy = ty - S.y, r = Math.hypot(dx, dy), s0 = surf(S.x), top = S.y <= s0 + 3 && dy < 30, q0 = at(S.x, S.y); S.top = top; if (!was) turbo('go');
@@ -304,7 +298,6 @@ function blast(dt) {
   if (S.boom) { S.vy += 520 * dt; S.y = Math.min(hy, S.y + S.vy * dt); S.y = Math.max(235, S.y); if (S.y < hy) S.a += dt * 9; if (S.t < 1.4 + S.len && Math.random() < dt * (14 + 40 * S.lv)) { const k = Math.random() < .5; S.rain.push({ x: k ? hx : FX, y: k ? hy : TOP - 250, vx: (Math.random() - .5) * 620, vy: -420 - Math.random() * 420, r: 0, w: (Math.random() - .5) * 8, z: 30 + Math.random() * 46, s: ['시발', '왜', '어?!', '아니'][Math.floor(Math.random() * 4)], e: Math.random() < .5 ? emo() : -1 }); } }
   if (S.boom && S.t > 1.8 + S.len) { for (const p of P) { gh.fillStyle = '#4a2019'; gh.beginPath(); gh.arc(p[0], p[1], 46, 0, 7); gh.fill(); } S.x = hx; S.y = hy; S.path = []; S.press = 0; S.fuel = 1; S.lay = -1; S.st = 'dig'; S.calm = 5; line('e3', D.ev[3], 0); count(); }
 }
-// ---- 터보: turbo.js(새로 그림) · 파기 자세는 머리 쪽이 앞
 function hero(now) {
   const t = still ? 0 : now, e = S.st === 'erupt', under = S.y > surf(S.x) + 4, s = .95, o = { run: S.run, fuel: S.fuel, boost: S.boost }; let k = 'idle', rot = 0, oy = -95, up = 190;
   if (S.st === 'tired') { k = 'tired'; rot = -1.45; oy = -24; up = 96; }
@@ -358,13 +351,15 @@ cv.addEventListener('pointermove', e => { if (ptr && ptr.id === e.pointerId) { c
 cv.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { boot(); $('hint').hidden = true; keys[e.key] = 1; e.preventDefault(); } else if (e.key === ' ') { e.preventDefault(); $('act').click(); } }); cv.addEventListener('keyup', e => { delete keys[e.key]; }); cv.addEventListener('blur', () => { keys = {}; });
 const act = () => { boot(); S.st === 'tired' ? wake() : calm(); }; let actAt = 0; $('act').addEventListener('pointerdown', e => { if (e.button) return; actAt = performance.now(); act(); }); $('act').onclick = () => { if (performance.now() - actAt > 700) act(); };
 $('mute').onclick = () => { boot(); muted = !muted; if (ac) muted ? ac.suspend() : ac.resume(); $('mute').textContent = muted ? '소리 켜기' : '소리 끄기'; $('mute').setAttribute('aria-pressed', muted); };
-const again = () => { S.gone.clear(); S.rel.clear(); S.got.fill(0); Object.assign(S, { quakes: 0, path: [], press: 0, fuel: 1, cap: 0, lay: -1, x: 250, y: surf(250), st: 'dig', seen: {} }); G.forEach(o => { o.x = o.ox; }); ge.clearRect(0, 0, W, H); gh.clearRect(0, 0, W, H); $('end').hidden = true; count(); };
+const again = () => { S.gone.clear(); S.rel.clear(); S.got.fill(0); Object.assign(S, { quakes: 0, path: [], press: 0, fuel: 1, cap: 2, lay: -1, x: 250, y: surf(250), st: 'dig', seen: {} }); G.forEach(o => { o.x = o.ox; }); ge.clearRect(0, 0, W, H); gh.clearRect(0, 0, W, H); $('end').hidden = true; count(); };
 $('again').onclick = again;
 let sure = 0; $('reset').onclick = () => { boot(); const b = $('reset'); if (S.st === 'end' || (sure && performance.now() - sure < 3000)) { sure = 0; b.textContent = '처음부터'; b.className = ''; hush(); Object.assign(S, { fuel: 1, boost: 0, stamp: 0, rain: null, on: false, idle: 0 }); ptr = null; keys = {}; fly = []; dust = []; pops = []; $('card').hidden = true; $('act').hidden = true; again(); return; } sure = performance.now(); b.textContent = '정말 처음부터?'; b.className = 'sure'; setTimeout(() => { if (sure && performance.now() - sure >= 2900) { sure = 0; b.textContent = '처음부터'; b.className = ''; } }, 3000); };
 const ro = new ResizeObserver(size); ro.observe(cv);
 function start(d) { if (d && d.gone) { S.gone = new Set(d.gone); S.rel = new Set(d.rel); S.got = d.got; S.quakes = d.quakes; S.cap = d.cap; } size(); count(); requestAnimationFrame(frame); }
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ gone: [...S.gone], rel: [...S.rel], got: S.got, quakes: S.quakes, cap: S.cap }));
-hot && hot.ready ? hot.ready(start) : start(hot && hot.data); window.__S = S;
+hot && hot.ready ? hot.ready(start) : start(hot && hot.data);
 }
 </script>
-</body></html>
+
+</body>
+</html>

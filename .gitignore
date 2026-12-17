@@ -6,6 +6,8 @@
 !/.pre-commit-config.yaml
 !/README.md
 !/index.html
+!/OFL-*.txt
+!/*.woff2
 !/*.webp
 !/*.mp3
 !/em*.png
