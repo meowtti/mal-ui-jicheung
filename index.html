@@ -282,7 +282,7 @@ function carve(x, y) { for (const [c, r, f] of [[ge, 64, INK], [gh, 60, '#3a2c22
 const puff = (x, y, n, c, v) => { for (let k = 0; k < n; k++) dust.push({ x: x + (Math.random() - .5) * 60, y: y + (Math.random() - .5) * 40, vx: (Math.random() - .5) * v, vy: -Math.random() * v, t: .5 + Math.random() * .6, c }); };
 function hit(o, j) {
   S.gone.add(j); crunch(o.i);
-  if (o.i === 6) { puff(o.x, o.y, 22, '#8d7b50', 150); turbo('dust', 1); if (!S.seen.su) { S.seen.su = 1; line('e2', D.ev[2], 0); } else voice(6, 1); chat('su'); count(); return; }
+  if (o.i === 6) { puff(o.x, o.y, 22, '#8d7b50', 150); const busy = performance.now() < Math.max(S.suEnd || 0, S.relEnd || 0); turbo('dust', !busy); if (!S.seen.su) { S.seen.su = 1; S.suEnd = performance.now() + line('e2', D.ev[2], 0) * 1000 + 250; } else { S.suQ = Math.min(2, (S.suQ || 0) + 1); playSu(); } chat('su'); count(); return; }
   S.got[o.i]++; if (!o.i) { S.cap++; if (!S.seen.cap) { S.seen.cap = 1; $('cardp').style.display = 'none'; $('cardt').textContent = '수습할 말을 캤다!'; $('cards').textContent = '땅 압력이 차면 「라고 하면 안 되겠죠?」를 눌러 지진을 막는다'; $('card').hidden = false; cardT = 4.2; } } S.fuel = Math.min(1, S.fuel + FUEL[o.i]); S.press += PUSH[o.i]; if (o.i === 7) { S.boost = .7; pop(2); } fly.push({ o, t: 0, dx: (Math.random() - .5) * 90 }); voice(o.i); count();
 }
 function dig(dt) {
@@ -290,13 +290,13 @@ function dig(dt) {
   const kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ky = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); if (kx || ky) { tx = S.x + kx * 120; ty = S.y + ky * 120; }
   if (at(S.x, S.y) !== 7) S.press = Math.max(0, S.press - dt * .005); const was = S.on; S.on = tx !== null && Math.hypot(tx - S.x, ty - S.y) > 9; S.boost = Math.max(0, S.boost - dt);
   G.forEach((o, j) => { if (o.i !== 6 || S.gone.has(j)) return; const dx = o.x - S.x, dy = o.y - S.y, r = Math.hypot(dx, dy); if (r > 190) return;
-    const lo = side(o.ox, o.y) ? fx(o.y) + vw(o.y) + 70 : 60, hi = side(o.ox, o.y) ? W - 60 : fx(o.y) - vw(o.y) - 70; o.x = Math.max(lo, Math.min(hi, o.x + Math.sign(dx || 1) * 330 * dt * (1.15 - r / 190))); if (S.on) turbo('chase'); });
+    const lo = side(o.ox, o.y) ? fx(o.y) + vw(o.y) + 70 : 60, hi = side(o.ox, o.y) ? W - 60 : fx(o.y) - vw(o.y) - 70; const sp = (j * 53) % 150, lo2 = Math.min(lo + sp, (lo + hi) / 2, Math.max(lo, o.x)), hi2 = Math.max(hi - sp, (lo + hi) / 2, Math.min(hi, o.x)); o.x = Math.max(lo2, Math.min(hi2, o.x + Math.sign(dx || 1) * 330 * dt * (1.15 - r / 190))); if (S.on) turbo('chase'); });
   if (!S.on) { S.idle += dt; if (S.idle > 9) { S.idle = 0; turbo('idle'); } return; } S.idle = 0;
   const dx = tx - S.x, dy = ty - S.y, r = Math.hypot(dx, dy), s0 = surf(S.x), top = S.y <= s0 + 3 && dy < 30, q0 = at(S.x, S.y); S.top = top; if (!was) turbo('go');
-  const v = top ? 560 : (q0 < 0 ? 300 : L[q0].v) * (.3 + .78 * S.fuel) + S.boost * 120, m = Math.min(r, v * dt); S.run += m; S.a = Math.atan2(dy, dx); S.vx = dx;
+  const v = top ? 560 : (q0 < 0 ? 300 : L[q0].v) * (.3 + .78 * S.fuel) + S.boost * 120, m = Math.min(r, v * dt * (S.slow > 0 ? .5 : 1)); S.run += m; S.a = Math.atan2(dy, dx); S.vx = dx;
   const nx = Math.max(46, Math.min(W - 46, S.x + dx / r * m)), s = surf(nx); let ny = Math.min(H - 44, S.y + dy / r * m);
   if (ny < s || top) { ny = s; S.path = []; } S.x = nx; S.y = ny; if (top) { S.fuel = Math.min(1, S.fuel + dt * .25); return; }
-  S.fuel -= dt * .24; if (!S.path.length) S.path.push([nx, s]); const p = S.path[S.path.length - 1]; if (Math.hypot(p[0] - nx, p[1] - ny) > 10) { S.path.push([nx, ny]); carve(nx, ny); }
+  S.fuel -= dt * .24 * (S.slow > 0 ? .5 : 1); if (!S.path.length) S.path.push([nx, s]); const p = S.path[S.path.length - 1]; if (Math.hypot(p[0] - nx, p[1] - ny) > 10) { S.path.push([nx, ny]); carve(nx, ny); }
   if (ny > s + 130 && !S.seen.gone) { S.seen.gone = 1; line('e0', D.ev[0], 0); }
   const q = at(nx, ny); const vein = ny > s + 40 && ny < VB && Math.abs(nx - fx(ny)) < vw(ny) + 30; S.burn = q === 7 || vein; if (S.burn && !S.was) { turbo('lava', 1); puff(nx, ny, 14, '#ff8a2a', 260); } S.was = S.burn; if (q === 7) S.press += dt * .036; if (vein) S.press += dt * .36;
   if (q >= 0 && q !== S.lay) { S.lay = q; if (performance.now() - lastVox > 1200) say(`「${L[q].name}」 층 · ${L[q].n}번 말함`, q === 7, 1); }
@@ -313,7 +313,8 @@ function showEnd() {
   const rows = [['걸린 시간', `${Math.floor(sec / 60)}분 ${sec % 60}초`], ['캔 말', `${S.got.reduce((a, b) => a + b, 0)}/${REAL}`], ['유물', `${S.rel.size}/${RX.length}`], ['수완가', `${su}/${L[6].n}`], ['지진', `${q}번`], ['남은 수습', `${S.cap}개`]];
   $('res').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); $('end').hidden = false;
 }
-function playRel() { const Q = S.relQ ||= []; if (!S.rel.size) { Q.length = 0; return; } if (!Q.length || performance.now() < (S.relEnd || 0)) return; const k = Q.shift(), r = D.relic[k]; $('cardp').getContext('2d').drawImage(RL, k * 120, 0, 120, 120, 0, 0, 192, 192); $('cardp').style.display = ''; $('cardt').textContent = r[0]; $('cards').textContent = '클립 「' + r[1] + '」' + (Q.length ? ` · 다음 유물 ${Q.length}개 기다리는 중` : ''); $('card').hidden = false; const rd = line('r' + k, r[0], 1); cardT = Math.max(2.6, rd + .6); S.relEnd = performance.now() + rd * 1000 + 450; }
+function playRel() { const Q = S.relQ ||= []; if (!S.rel.size) { Q.length = 0; return; } if (!Q.length || performance.now() < (S.relEnd || 0)) return; const k = Q.shift(), r = D.relic[k]; $('cardp').getContext('2d').drawImage(RL, k * 120, 0, 120, 120, 0, 0, 192, 192); $('cardp').style.display = ''; $('cardt').textContent = r[0]; $('cards').textContent = '클립 「' + r[1] + '」' + (Q.length ? ` · 다음 유물 ${Q.length}개 기다리는 중` : ''); $('card').hidden = false; const rd = line('r' + k, r[0], 1); cardT = Math.max(2.6, rd + .6); S.relEnd = performance.now() + rd * 1000 + 450; S.slow = rd + .3; }
+function playSu() { const n = performance.now(); if (!S.suQ || n < Math.max(S.suEnd || 0, S.relEnd || 0)) return; S.suQ--; S.suEnd = n + voice(6, 1) * 1000 + 250; }
 function find(o) { S.rel.add(o.k); pop(8); const r = D.relic[o.k]; puff(o.x, o.y, 18, '#ffd24a', 260); (S.relQ ||= []).push(o.k); playRel(); S.fuel = 1; S.press = Math.min(.96, S.press + .02); turbo('relic'); count(); }
 function wake() { if (S.st !== 'tired') return; const k = 1 + Math.floor(Math.random() * 4) * 2; voice(k === 5 ? 7 : k, 1); S.press += .08; S.fuel = .8; S.st = 'dig'; S.boost = .6; setTimeout(() => turbo('wake', 1), 350); if (S.press >= 1) erupt(); }
 function calm() { if (!S.cap || S.st === 'erupt' || S.st === 'end') return; S.cap--; hush(); voice(0, 1); S.press = Math.max(0, S.press - .6); S.stamp = 1; buzz(60); pop(6); puff(S.x, S.y, 26, '#ffd24a', 340); turbo('cap', 1); chat('cap'); }
@@ -344,7 +345,7 @@ function frame(now) {
   if (eng) { const on = S.st === 'dig' && S.on && !S.top; eng.gain.setTargetAtTime(on ? .13 : 0, ac.currentTime, .05); eng.f.frequency.setTargetAtTime(150 + 330 * S.fuel + S.boost * 300, ac.currentTime, .08); }
   if (S.st !== 'dig' || !S.on || S.top) S.burn = 0; S.heat = Math.max(0, Math.min(1, (S.heat || 0) + (S.burn ? dt * 5 : -dt * 2.2)));
   if (!ptr && !$('joy').hidden) $('joy').hidden = true;
-  snap(Math.min(1, dt * 6)); S.calm = Math.max(0, (S.calm || 0) - dt); playRel();
+  snap(Math.min(1, dt * 6)); S.calm = Math.max(0, (S.calm || 0) - dt); S.slow = Math.max(0, (S.slow || 0) - dt); playRel(); playSu();
   if (now - (S.icoT || 0) > 450) { S.icoT = now; const k = S.st === 'erupt' ? 'q' : S.st === 'tired' ? 't' : S.st === 'dig' && S.press > .7 ? 'h' + (Math.floor(now / 450) % 2) : 'n'; if (k !== S.ico) { S.ico = k; icon(k); } }
   if ((chatN -= dt) <= 0) chat(S.st === 'erupt' ? S.boom ? 'quake' : 'warn' : S.press > .62 ? 'warn' : S.calm ? 'after' : S.st === 'tired' ? 'tired' : S.on && Math.random() < .55 ? 'run' : 'calm');
   const amp = still ? 0 : S.lv * (S.st === 'erupt' ? 26 : 7) + (S.st === 'dig' && S.press > .7 ? (S.press - .7) * 12 : 0), jx = (Math.random() - .5) * amp, jy = (Math.random() - .5) * amp, k = sc * dpr;
@@ -388,7 +389,7 @@ cv.addEventListener('pointermove', e => { if (ptr && ptr.id === e.pointerId) { c
 cv.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { boot(); $('hint').hidden = true; keys[e.key] = 1; e.preventDefault(); } else if (e.key === ' ') { e.preventDefault(); $('act').click(); } }); cv.addEventListener('keyup', e => { delete keys[e.key]; }); cv.addEventListener('blur', () => { keys = {}; });
 const act = () => { boot(); S.st === 'tired' ? wake() : calm(); }; let actAt = 0; $('act').addEventListener('pointerdown', e => { if (e.button) return; actAt = performance.now(); act(); }); $('act').onclick = () => { if (performance.now() - actAt > 700) act(); };
 $('mute').onclick = () => { boot(); muted = !muted; if (ac) muted ? ac.suspend() : ac.resume(); $('mute').textContent = muted ? '소리 켜기' : '소리 끄기'; $('mute').setAttribute('aria-pressed', muted); };
-const again = () => { S.tStart = 0; S.gone.clear(); S.rel.clear(); S.got.fill(0); Object.assign(S, { quakes: 0, path: [], press: 0, fuel: 1, cap: 2, lay: -1, x: 250, y: surf(250), st: 'dig', seen: {} }); G.forEach(o => { o.x = o.ox; }); ge.clearRect(0, 0, W, H); gh.clearRect(0, 0, W, H); $('end').hidden = true; count(); };
+const again = () => { S.tStart = 0; S.gone.clear(); S.rel.clear(); S.got.fill(0); Object.assign(S, { quakes: 0, path: [], press: 0, fuel: 1, cap: 2, lay: -1, x: 250, y: surf(250), st: 'dig', seen: {}, slow: 0, suQ: 0, suEnd: 0, relQ: [], relEnd: 0 }); G.forEach(o => { o.x = o.ox; }); ge.clearRect(0, 0, W, H); gh.clearRect(0, 0, W, H); $('end').hidden = true; count(); };
 $('again').onclick = again;
 let sure = 0; $('reset').onclick = () => { boot(); const b = $('reset'); if (S.st === 'end' || (sure && performance.now() - sure < 3000)) { sure = 0; b.textContent = '처음부터'; b.className = ''; hush(); Object.assign(S, { fuel: 1, boost: 0, stamp: 0, rain: null, on: false, idle: 0 }); ptr = null; keys = {}; fly = []; dust = []; pops = []; $('card').hidden = true; $('act').hidden = true; again(); return; } sure = performance.now(); b.textContent = '정말 처음부터?'; b.className = 'sure'; setTimeout(() => { if (sure && performance.now() - sure >= 2900) { sure = 0; b.textContent = '처음부터'; b.className = ''; } }, 3000); };
 const ro = new ResizeObserver(size); ro.observe(cv);
