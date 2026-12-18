@@ -215,7 +215,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const img = n => { const i = new Image(); i.src = 'img/' + n + '.webp'; return i; }, BG = img('bg'), GL = img('glyph'), SP = img('sprite'), RL = img('relic');
 const { G, surf, at, fx, vw, VB, bound, side, R } = LAY, REAL = G.filter(o => o.i !== 6).length;
 G.forEach(o => { o.ox = o.x; });
-const RX = []; D.relic.forEach((r, k) => { for (let t = 0; t < 20000; t++) { const x = R(60, W - 60), y = R(L[1 + k % 7].y0 + 20, H - 60); if (Math.abs(x - fx(y)) < 70 + vw(y) || at(x, y - 42) < 1 || G.some(o => Math.abs(o.x - x) < o.w / 2 + 40 && Math.abs(o.y - y) < o.h / 2 + 38) || RX.some(q => Math.hypot(q.x - x, q.y - y) < (t < 8000 ? 330 : t < 14000 ? 250 : 160))) continue; RX.push({ x, y, k, r: R(-.2, .2) }); break; } });
+const RX = []; D.relic.forEach((r, k) => { for (let t = 0; t < 20000; t++) { const x = R(60, W - 60), y = R(L[1 + k % 7].y0 + 20, H - 60); if (Math.abs(x - fx(y)) < 70 + vw(y) || at(x, y - 42) < 1 || G.some(o => Math.abs(o.x - x) < o.w / 2 + 40 && Math.abs(o.y - y) < o.h / 2 + 38) || RX.some(q => Math.hypot(q.x - x, q.y - y) < 150)) continue; RX.push({ x, y, k, r: R(-.2, .2) }); break; } });
 const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 const edge = mk(), hole = mk(), ge = edge.getContext('2d'), gh = hole.getContext('2d');
 const FUEL = [.03, .11, .12, .14, .15, .06, 0, .24], PUSH = [0, .012, .012, .014, .015, .004, 0, .042];
@@ -293,10 +293,10 @@ function dig(dt) {
     const lo = side(o.ox, o.y) ? fx(o.y) + vw(o.y) + 70 : 60, hi = side(o.ox, o.y) ? W - 60 : fx(o.y) - vw(o.y) - 70; const sp = (j * 53) % 150, lo2 = Math.min(lo + sp, (lo + hi) / 2, Math.max(lo, o.x)), hi2 = Math.max(hi - sp, (lo + hi) / 2, Math.min(hi, o.x)); o.x = Math.max(lo2, Math.min(hi2, o.x + Math.sign(dx || 1) * 330 * dt * (1.15 - r / 190))); if (S.on) turbo('chase'); });
   if (!S.on) { S.idle += dt; if (S.idle > 9) { S.idle = 0; turbo('idle'); } return; } S.idle = 0;
   const dx = tx - S.x, dy = ty - S.y, r = Math.hypot(dx, dy), s0 = surf(S.x), top = S.y <= s0 + 3 && dy < 30, q0 = at(S.x, S.y); S.top = top; if (!was) turbo('go');
-  const v = top ? 560 : (q0 < 0 ? 300 : L[q0].v) * (.3 + .78 * S.fuel) + S.boost * 120, m = Math.min(r, v * dt * (S.slow > 0 ? .5 : 1)); S.run += m; S.a = Math.atan2(dy, dx); S.vx = dx;
+  const v = top ? 560 : 215 * Math.sqrt((q0 < 0 ? 245 : L[q0].v) / 245) * (.356 + .644 * S.fuel) + S.boost * 120, m = Math.min(r, v * dt * (S.slow > 0 ? .2 : 1)); S.run += m; S.a = Math.atan2(dy, dx); S.vx = dx;
   const nx = Math.max(46, Math.min(W - 46, S.x + dx / r * m)), s = surf(nx); let ny = Math.min(H - 44, S.y + dy / r * m);
   if (ny < s || top) { ny = s; S.path = []; } S.x = nx; S.y = ny; if (top) { S.fuel = Math.min(1, S.fuel + dt * .25); return; }
-  S.fuel -= dt * .24 * (S.slow > 0 ? .5 : 1); if (!S.path.length) S.path.push([nx, s]); const p = S.path[S.path.length - 1]; if (Math.hypot(p[0] - nx, p[1] - ny) > 10) { S.path.push([nx, ny]); carve(nx, ny); }
+  S.fuel -= dt * .24 * (S.slow > 0 ? .2 : 1); if (!S.path.length) S.path.push([nx, s]); const p = S.path[S.path.length - 1]; if (Math.hypot(p[0] - nx, p[1] - ny) > 10) { S.path.push([nx, ny]); carve(nx, ny); }
   if (ny > s + 130 && !S.seen.gone) { S.seen.gone = 1; line('e0', D.ev[0], 0); }
   const q = at(nx, ny); const vein = ny > s + 40 && ny < VB && Math.abs(nx - fx(ny)) < vw(ny) + 30; S.burn = q === 7 || vein; if (S.burn && !S.was) { turbo('lava', 1); puff(nx, ny, 14, '#ff8a2a', 260); } S.was = S.burn; if (q === 7) S.press += dt * .036; if (vein) S.press += dt * .36;
   if (q >= 0 && q !== S.lay) { S.lay = q; if (performance.now() - lastVox > 1200) say(`「${L[q].name}」 층 · ${L[q].n}번 말함`, q === 7, 1); }
