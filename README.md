@@ -11,12 +11,12 @@
 
 | 무엇 | 출처 · 권리 |
 |---|---|
-| 일단어의 목소리 · 말 (`v*_*.mp3` · `r*.mp3` · `e*.mp3` · 지층 글자) | 일단어 방송 클립 237개를 받아 적고 횟수를 센 것 — 권리는 일단어에게 있습니다 |
-| 트윈 터보 목소리 (`t_*.mp3`) | 게임 「우마무스메 프리티 더비」 음성 — 권리는 Cygames에게 있습니다 |
-| 트윈 터보 그림 (`sprite.webp`) | 팬아트 — 원작 캐릭터의 권리는 Cygames에게 있습니다 |
-| 땅 · 글자 알갱이 · 유물 그림 (`bg.webp` · `glyph.webp` · `relic.webp`) | 이 놀이를 위해 그린 것 — 글자는 일단어의 말 |
-| 채팅 이모티콘 (`em*.png` · `em*.gif`) | 일단어 · 안맹 채널 구독 이모티콘과 치지직 기본 이모티콘 — 권리는 각 원작자에게 있습니다 |
-| 글꼴 (`serif.woff2`) | [Noto Serif KR](https://fonts.google.com/noto/specimen/Noto+Serif+KR) — SIL Open Font License 1.1 (`OFL-NotoSerifKR.txt`) · 이 놀이에 쓰인 글자만 잘라 낸 판 |
+| 일단어의 목소리 · 말 (`voice/v*_*.mp3` · `r*.mp3` · `e*.mp3` · 지층 글자) | 일단어 방송 클립 237개를 받아 적고 횟수를 센 것 — 권리는 일단어에게 있습니다 |
+| 트윈 터보 목소리 (`voice/t_*.mp3`) | 게임 「우마무스메 프리티 더비」 음성 — 권리는 Cygames에게 있습니다 |
+| 트윈 터보 그림 (`img/sprite.webp`) | 팬아트 — 원작 캐릭터의 권리는 Cygames에게 있습니다 |
+| 땅 · 글자 알갱이 · 유물 그림 (`img/bg.webp` · `img/glyph.webp` · `img/relic.webp`) | 이 놀이를 위해 그린 것 — 글자는 일단어의 말 |
+| 채팅 이모티콘 (`emoji/`) | 일단어 · 안맹 채널 구독 이모티콘과 치지직 기본 이모티콘 — 권리는 각 원작자에게 있습니다 |
+| 글꼴 (`fonts/serif.woff2`) | [Noto Serif KR](https://fonts.google.com/noto/specimen/Noto+Serif+KR) — SIL Open Font License 1.1 (`fonts/OFL-NotoSerifKR.txt`) · 이 놀이에 쓰인 글자만 잘라 낸 판 |
 | 채팅 글 | 방송 다시보기 채팅에서 닉네임 없이 글만 옮긴 것 |
 
 ## 라이선스

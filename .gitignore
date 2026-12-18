@@ -3,15 +3,15 @@
 !/.gitignore
 !/.gitattributes
 !/.nojekyll
-!/.pre-commit-config.yaml
 !/README.md
 !/index.html
-!/OFL-*.txt
-!/*.woff2
-!/*.webp
-!/*.mp3
-!/em*.png
-!/em*.gif
+!/voice/
+!/emoji/
+!/img/
+!/fonts/
+
+# 내 PC에서만 쓰는 커밋 검사 설정
+/.pre-commit-config.yaml
 
 # 어디에 있든 막는 것
 .DS_Store
